@@ -1,0 +1,8 @@
+{
+  "name": "gzy-sdf-1223",
+  "description": "更新版本",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

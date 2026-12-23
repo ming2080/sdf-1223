@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+/* ===================== 南平庭春鹿业驾驶舱：全屏比例与多分辨率联动体系 ===================== */
+.cockpit-shell {
+  /* 1. 外框安全间距与顶部悬浮避让高度 */
+  --edge-gap: clamp(8px, min(0.85vw, 1.15vh), 18px);
+  --header-h: clamp(46px, 5.4vh, 62px);
+  --cockpit-top-offset: calc(var(--header-h) + var(--edge-gap));
+  --panel-gap: clamp(6px, 0.92vh, 14px);
+
+  /* 2. 两侧对称数据列宽度（统一中轴，与中间 3D 舞台 & 图层面板精准联动） */
+  --side-panel-w: clamp(248px, 19.2vw, 376px);
+  --left-panel-w: var(--side-panel-w);
+  --right-panel-w: var(--side-panel-w);
+
+  /* 3. 中间交互舞台边界（侧栏展开态默认值，隐藏态由组件内联覆盖为 var(--edge-gap)） */
+  --center-left: calc(var(--left-panel-w) + var(--edge-gap) * 2);
+  --center-right: calc(var(--right-panel-w) + var(--edge-gap) * 2);
+
+  /* 4. 中间顶部控制条、图层面板与底部监控联动尺寸 */
+  --control-bar-h: clamp(32px, 3.6vh, 40px);
+  --layer-panel-w: clamp(128px, 8.8vw, 156px);
+  --layer-sub-w: clamp(98px, 6.8vw, 118px);
+  --bottom-monitor-h: clamp(114px, 17.5vh, 210px);
+
+  /* 5. 数据块内部流式排版尺寸（随视口宽、高双向平滑缩放） */
+  --card-px: clamp(9px, 0.72vw, 15px);
+  --card-py: clamp(6px, 0.88vh, 13px);
+  --card-head-pb: clamp(4px, 0.65vh, 9px);
+  --card-head-mb: clamp(5px, 0.72vh, 10px);
+  --card-title-fs: clamp(11.5px, min(0.76vw, 1.48vh), 14.5px);
+  --kpi-lg-fs: clamp(16px, min(1.32vw, 2.35vh), 26px);
+  --kpi-md-fs: clamp(12.5px, min(0.92vw, 1.72vh), 18px);
+  --body-fs: clamp(10.5px, min(0.68vw, 1.28vh), 13px);
+  --micro-fs: clamp(9px, min(0.56vw, 1.08vh), 11.5px);
+  --donut-size: clamp(48px, min(4.1vw, 7.3vh), 88px);
+}
+
+/* 1280px ~ 1440px 笔记本与常规宽屏微调：保证中间 3D 视野 ≥ 56% */
+@media (max-width: 1440px) {
+  .cockpit-shell {
+    --side-panel-w: clamp(238px, 19.6vw, 286px);
+    --layer-panel-w: clamp(122px, 9.6vw, 140px);
+  }
+}
+
+/* 小屏或分屏 (< 1180px)：紧凑侧栏，留足中间交互舞台 */
+@media (max-width: 1180px) {
+  .cockpit-shell {
+    --side-panel-w: clamp(218px, 21.5vw, 250px);
+    --edge-gap: 8px;
+    --panel-gap: clamp(5px, 0.75vh, 9px);
+    --bottom-monitor-h: clamp(104px, 16vh, 168px);
+  }
+}
+
+/* 矮屏保护 (如 1280x720 / 1366x768)：自动压缩卡片内边距与环形图，确保 7 块零滚动一屏全览 */
+@media (max-height: 780px) {
+  .cockpit-shell {
+    --header-h: 44px;
+    --panel-gap: 6px;
+    --card-py: 5px;
+    --card-head-pb: 4px;
+    --card-head-mb: 4px;
+    --donut-size: clamp(46px, 6.4vh, 56px);
+    --bottom-monitor-h: clamp(102px, 16.5vh, 134px);
+  }
+}
+
+/* 2K / 4K 超高分辨率指挥大屏增强 */
+@media (min-width: 2200px) and (min-height: 1150px) {
+  .cockpit-shell {
+    --side-panel-w: clamp(350px, 18.2vw, 430px);
+    --bottom-monitor-h: clamp(180px, 17.5vh, 250px);
+    --donut-size: clamp(78px, 6.8vh, 102px);
+  }
+}
+
+/* 左右两列 7 个数据块的弹性比例行轨（一屏严格铺满，无空白浪费、无截断溢出） */
+.cockpit-left-grid {
+  display: grid;
+  grid-template-rows: minmax(0, 1.05fr) minmax(0, 0.98fr) minmax(0, 2.38fr) minmax(0, 1.09fr);
+  gap: var(--panel-gap);
+}
+
+.cockpit-right-grid {
+  display: grid;
+  grid-template-rows: minmax(0, 1.48fr) minmax(0, 1.24fr) minmax(0, 1.98fr);
+  gap: var(--panel-gap);
+}
+
+/* 标准画质：通透晴空青黛琉璃玻璃，与蓝天白云和翠绿三维实景平滑融合 */
+.cockpit-glass {
+  background: linear-gradient(
+    158deg,
+    rgba(10, 32, 52, 0.64) 0%,
+    rgba(12, 38, 56, 0.52) 55%,
+    rgba(9, 29, 46, 0.62) 100%
+  );
+  backdrop-filter: blur(14px) saturate(132%);
+  -webkit-backdrop-filter: blur(14px) saturate(132%);
+  border: 1px solid rgba(191, 232, 255, 0.24);
+  box-shadow:
+    0 12px 30px rgba(7, 24, 42, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 24px rgba(56, 189, 248, 0.05);
+}
+
+/* 低配流畅模式：关闭 backdrop-filter 避免旧电脑 GPU 合成瓶颈，保留柔润视觉通透感 */
+.cockpit-glass-low {
+  background: linear-gradient(
+    158deg,
+    rgba(10, 32, 52, 0.82) 0%,
+    rgba(12, 38, 56, 0.76) 100%
+  );
+  border: 1px solid rgba(191, 232, 255, 0.22);
+  box-shadow:
+    0 8px 20px rgba(7, 24, 42, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+}
+
+/* 隐藏滚动条辅助类 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 极矮视口兜底超细滚动条 */
+.cockpit-scroll::-webkit-scrollbar {
+  width: 3px;
+}
+.cockpit-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cockpit-scroll::-webkit-scrollbar-thumb {
+  background: rgba(186, 230, 253, 0.28);
+  border-radius: 999px;
+}
+
+@keyframes cctv-live-pan {
+  0% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+  33% {
+    transform: scale(1.055) translate3d(-0.8%, -0.4%, 0);
+  }
+  66% {
+    transform: scale(1.04) translate3d(0.7%, 0.4%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+}
+
+.animate-cctv-live {
+  animation: cctv-live-pan 14s ease-in-out infinite;
+  will-change: transform;
+}
